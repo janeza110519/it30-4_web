@@ -102,7 +102,7 @@ $asset_prefix='../';require '../includes/header.php';
         <aside class="col-md-2 sidebar">
             <h5 class="brand px-2">Manager Panel</h5>
             <a href="index.php">Laundry Operations
-                <a href="..logout.php">Logout</a>
+                <a href="../logout.php">Logout</a>
             </a>
         </aside>
         <main class="col-md-10 content">
@@ -214,12 +214,21 @@ $asset_prefix='../';require '../includes/header.php';
                                         endforeach;?>
                                         </select>
 
-                                        <select class="form-select form-select-sm" name="payment_status">
-                                            <option <?=$b['payment_status']==='Unpaid'?'selected':''?>>Unpaid
+                                        <select class="form-select form-select-sm"
+                                                name="payment_status">
+
+                                            <option value="Unpaid"
+                                                <?=$b['payment_status'] === 'Unpaid' ? 'selected' : ''?>>
+                                                Unpaid
                                             </option>
-                                            <option <?=$b['payment_status']==='Paid'?'selected':''?>>
+
+                                            <option value="Paid"
+                                                <?=$b['payment_status'] === 'Paid' ? 'selected' : ''?>>
+                                                Paid
                                             </option>
+
                                         </select>
+
                                         <button class="btn btn-sm btn-primary">Update</button>
                                     </form>
                                 </td>
@@ -249,6 +258,5 @@ $asset_prefix='../';require '../includes/header.php';
 <?php
 
 require '../includes/footer.php';
-
 
 ?>
