@@ -1,45 +1,58 @@
+
+
 <?php
 
-require_once '../includes/functions.php';
+require_once __DIR__ . '/../includes/functions.php';
+
 require_role('admin');
 
-$counts=[
-    'Customers'=>$pdo->query('SELECT COUNT (*) FROM users')
-    ->fetchColumn(),
-    'Managers'=>$pdo->query('SELECT COUNT (*) FROM managers')
-    ->fetchCloumn(),
-    'Bookings'=>$pdo->query('SELECT COUNT (*) FROM bookings')
-    ->fetcjColumn(),
-    'Completed'=>$pdo->query("SELECT COUNT (*) FROM bookings
-        WHERE status='Completed'")
-        ->fetchColumn(),
-    'Pending'=>$pdo->query("SELECT COUNT (*) FROM bookings
-        WHERE status='Pending'")
-        ->fetchColumn()
+$counts = [
+    'Customers' => $pdo->query(
+        'SELECT COUNT(*) FROM users'
+    )->fetchColumn(),
+
+    'Managers' => $pdo->query(
+        'SELECT COUNT(*) FROM managers'
+    )->fetchColumn(),
+
+    'Bookings' => $pdo->query(
+        'SELECT COUNT(*) FROM bookings'
+    )->fetchColumn(),
+
+    'Completed' => $pdo->query(
+        "SELECT COUNT(*) FROM bookings
+         WHERE status = 'Completed'"
+    )->fetchColumn(),
+
+    'Pending' => $pdo->query(
+        "SELECT COUNT(*) FROM bookings
+         WHERE status = 'Pending'"
+    )->fetchColumn()
 ];
 
-$rows=$pdo->query("SELECT 
-        b.*,u.full_name,
+$rows = $pdo->query("
+    SELECT
+        b.*,
+        u.full_name,
         u.phone,
         s.service_name,
         p.amount,
         p.payment_status
     FROM bookings b
-    JOIN users u
-    ON u.user_id=b.user_id
-    JOIN services s
-    ON s.services_id=b.service_id
-    LEFT JOIN payments p
-    ON p.booking_id=b.booking_id
-    ORDER BY b.created_at
-    DESC
-")
-->fetchColumn();
+    JOIN users u ON u.user_id = b.user_id
+    JOIN services s ON s.service_id = b.service_id
+    LEFT JOIN payments p ON p.booking_id = b.booking_id
+    ORDER BY b.created_at DESC
+")->fetchAll();
 
-$page_title='Admin Dashboard';
-$asset_prefix='../';require '../includes/header.php';require 'nav.php';
+$page_title = 'Admin Dashboard';
+$asset_prefix = '../';
+
+require '../includes/header.php';
+require 'nav.php';
 
 ?>
+
 
 <h3>Dashboard</h3>
 
@@ -120,7 +133,7 @@ show_flash();
                 <?=e($b['service_name'])?>
             </td>
             <td>
-                <?=$b['weight']?> kg
+                <?=$b['weight_kg']?> kg
             </td>
             <td>
                 <?=$b['preferred_date']?>

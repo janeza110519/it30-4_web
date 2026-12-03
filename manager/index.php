@@ -1,24 +1,61 @@
+
 <?php
-require_once '../includes/functions.php';
-require_role ('manager');
-$error='';
 
-$allowed=['Confirmed','Processing','Ready for Pickup','Completed','Cancelled'];
+require_once __DIR__ . '/../includes/functions.php';
 
-if($_SERVER['REQUEST_METHOD']==='POST'){
-    $bid=(int)$_POST['booking_id'];
-    $status=$_POST['status']??'';
-    $payment=$_POST['payment_status']??'Unpaid';
+require_role('manager');
 
-if(in_array($status,$allowed)&&in_array($payment,['Paid','Unpaid'])){
-    $pdo->beginTransantion();
-    $pdo->prepare('UPDATE bookings SET status=? WHERE booking_id')->execute([$status,$bid]);
-    $pdo->prepare('UPDATE payments SET payment_status=? WHERE booking_id=?')->execute([$payment,$bid]);
-    $pdo->commit();
-    flash('Booking and payment updated.');
-    redirect('index.php');
+$error = '';
 
-    } else $error='Invalid update.';
+$allowed = [
+    'Confirmed',
+    'Processing',
+    'Ready for Pickup',
+    'Completed',
+    'Cancelled'
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $bid = (int)($_POST['booking_id'] ?? 0);
+    $status = $_POST['status'] ?? '';
+    $payment = $_POST['payment_status'] ?? 'Unpaid';
+
+    if (
+        in_array($status, array_merge(['Pending'], $allowed), true) &&
+        in_array($payment, ['Paid', 'Unpaid'], true)
+    ) {
+
+        try {
+            $pdo->beginTransaction();
+
+            $stmt = $pdo->prepare(
+                'UPDATE bookings SET status = ? WHERE booking_id = ?'
+            );
+            $stmt->execute([$status, $bid]);
+
+            $stmt = $pdo->prepare(
+                'UPDATE payments SET payment_status = ? WHERE booking_id = ?'
+            );
+            $stmt->execute([$payment, $bid]);
+
+            $pdo->commit();
+
+            flash('Booking and payment updated.');
+            redirect('index.php');
+
+        } catch (PDOException $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            $error = 'Unable to update booking.';
+        }
+
+    } else {
+        $error = 'Invalid update.';
+    }
 }
 
 $counts=['New Bookings'=>$pdo->query("SELECT COUNT(*)
@@ -38,24 +75,21 @@ $counts=['New Bookings'=>$pdo->query("SELECT COUNT(*)
 
 ->fetchColumn()];
 
-$rows=$pdo->query("SELECT
-        b.*,u.full_name,
+$rows = $pdo->query("
+    SELECT
+        b.*,
+        u.full_name,
         u.phone,
         u.address,
         s.service_name,
         p.amount,
         p.payment_status
     FROM bookings b
-    JOIN users u
-    ON u.user_id=b.user_id
-    JOIN services s
-    ON s.service_id=b.service_id
-    LEFT JOIN payments p
-    ON p.booking_id=b.booking_id
-    ORDER BY b.created_at
-    DESC")
-
-->fetchAll();
+    JOIN users u ON u.user_id = b.user_id
+    JOIN services s ON s.service_id = b.service_id
+    LEFT JOIN payments p ON p.booking_id = b.booking_id
+    ORDER BY b.created_at DESC
+")->fetchAll();
 
 $page_title='Manager Dashboard';
 
@@ -153,8 +187,7 @@ $asset_prefix='../';require '../includes/header.php';
                                 </td>
                                 <td>
                                     <?=e($b['service_name'])?>
-                                    <br><?=$b['weight_kg']?>
-                                    kg
+                                    <br><?=$b['weight_kg']?> kg
                                 </td>
                                 <td>
                                     <?=e($b['fulfillment'])?>
@@ -197,7 +230,7 @@ $asset_prefix='../';require '../includes/header.php';
                             ?>
 
                             <?php
-                            if(!rows):?>
+                            if(empty(!rows)):?>
                             <tr>
                                 <td colspan="6">No booking request yet.
                                 </td>

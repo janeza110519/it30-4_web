@@ -1,39 +1,63 @@
+
 <?php
-require_once 'includes/functions.php';
-$error='';
+require_once __DIR__ . '/includes/functions.php';
 
-if($_SERVER['REQUEST_METHOD']==='POST') {
-    $username=trim($_POST['username']??'');
-    $password=$_POST['password']??'';
-    $role=$_POST['role']??'user';
-    $tables=['user'=>['users','user_id'],'admin'=>['admins','admin_id'],'manager'=>['managers','manager_id']];
+$error = '';
 
-    if(isset($tables[$role])) {
-        [$table,$idcol]=$tables[$role];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $q=$pdo->prepare("SELECT FROM $table WHERE username=? AND is_active=1");
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $role = $_POST['role'] ?? 'user';
+
+    $tables = [
+        'user' => ['users', 'user_id'],
+        'admin' => ['admins', 'admin_id'],
+        'manager' => ['managers', 'manager_id']
+    ];
+
+    if (isset($tables[$role])) {
+
+        [$table, $idcol] = $tables[$role];
+
+        $q = $pdo->prepare(
+            "SELECT * FROM $table
+             WHERE username = ? AND is_active = 1"
+        );
+
         $q->execute([$username]);
-        $account=$q->fetch();
+        $account = $q->fetch();
 
-        if($account && password_verify($password,$account['password'])) {
+        if ($account && password_verify(
+            $password,
+            $account['password']
+        )) {
+
             session_regenerate_id(true);
-            $_SESSION['role']=$role;
-            $_SESSION['account_id']=$account[$idcol];
-            $_SESSION['name']=$account['full_name'];
-            redirect($role==='admin'?'admin/index.php':
-            ($role==='manager'?'manager/index.php':
-            'customer/index.php'));
+
+            $_SESSION['role'] = $role;
+            $_SESSION['account_id'] = $account[$idcol];
+            $_SESSION['name'] = $account['full_name'];
+
+            if ($role === 'admin') {
+                redirect('admin/index.php');
+            } elseif ($role === 'manager') {
+                redirect('manager/index.php');
+            } else {
+                redirect('customer/index.php');
+            }
         }
     }
-    $errors='Invalid username, password, or account type.';
+
+    $error = 'Invalid username, password, or account type.';
 }
 
-$page_title='Login';
-$assest_prefix='';
+$page_title = 'Login';
+$asset_prefix = '';
 
 require 'includes/header.php';
-
 ?>
+
 <div class="container auth-wrap">
     <div class="card p-4">
         <h3 class="brand">Laundry Booking System</h3>
