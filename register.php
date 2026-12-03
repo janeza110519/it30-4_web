@@ -103,5 +103,6 @@ show_flash(); ?>
 </div>
 
 <?php
+
 require 'includes/footer.php';
 ?>
