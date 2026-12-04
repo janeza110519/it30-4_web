@@ -89,15 +89,19 @@ require 'nav.php';
     ($bookings as $b): ?>
 
     <tr>
-     <td>#<?=e($b['booking_id'])?></td>
-    <td>
-        <?=e($b['service_name'])?>
-    </td>
-    <td>
-        <?=e($b['preferred_date'])?></td>
-    <td>
-        <?=status_badge($b['status'])?>
-    </td>
+        <td>
+            #<?=e($b['booking_id'])?>
+        </td>
+    
+            <td>
+                <?=e($b['service_name'])?>
+            </td>
+                <td>
+                    <?=e($b['preferred_date'])?>
+                </td>
+                    <td>
+                        <?=status_badge($b['status'])?>
+                    </td>
     </tr>
 
     <?php
