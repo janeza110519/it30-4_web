@@ -9,5 +9,4 @@
             <a href="reports.php">Reports</a>
             <a href="../logout.php">Logout</a>
         </aside>
-        
         <main class="col-md-10 content">
