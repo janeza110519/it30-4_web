@@ -75,3 +75,77 @@ $asset_prefix='../';
 require '../includes/header.php'; 
 require 'nav.php';
 ?>
+
+<div class="container py-4">
+    <div class="card p-4 mx-auto" style="max-width:720px">
+        <h3>Book a laundry service</h3>
+
+        <?php
+        if($error):?>
+
+        <div class="alert alert-danger"><?=e($error)?>
+    </div>
+
+    <?php
+    endif;?>
+
+    <form method="post" class="row g-3">
+        <div class="col-md-7">
+            <label class="form-label">
+                Laundry service
+            </label>
+            <select name="service_id" class="form-select" required>
+                <option value="">
+                    Choose service
+                </option>
+
+                <?php
+                foreach($services as $s):?>
+
+                <option value="<?=$s['service_id']?>"<?=e($s['service_name'])?> — <?=money($s['price_per_kg'])?>/kg</option>
+
+                <?php
+                endforeach;?>
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label">
+                Weight (kg)
+            </label>
+            <input type="number" min="0.1" steps="0.1" name="weight_kg" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">
+                Preferred date
+            </label>
+            <input type="date" min="<?=date('Y-m-d')?>" name="preferred_date" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form=label">
+                Pickup or drop-off
+            </label>
+            <select name="fulfillment" class="form-select">
+                <option>
+                    Pickup
+                </option>
+                <option>
+                    Drop-off
+                </option>
+            </select>
+        </div>
+        <div class="col-12">
+            <label class="form-label">
+                Special instructions
+            </label>
+            <textarea name="special_instructions" class="form-control" rows="3"></textarea>
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary">Submit booking</button>
+        </div>
+    </form>
+    </div>
+</div>
+
+<?php
+require '../includes/footer.php';
+?>
