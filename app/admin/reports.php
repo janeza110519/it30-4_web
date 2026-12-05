@@ -26,5 +26,4 @@ $revenue=$pdo->query(
 $page_title='Reports';
 $asset_prefix='../';require '../includes/header.php';
 require 'nav.php';
-
 ?>
