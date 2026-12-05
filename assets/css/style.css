@@ -1,0 +1,98 @@
+:root{
+    --blue:#2878b9;
+    --pale:#eaf5fc;
+    --ink:#243447
+}
+
+body{
+    background:#f4f7fa;
+    color:var(--ink);
+    font-family:Arial,sans-serif
+}
+
+.navbar{
+    background:#fff;
+    box-shadow:0 2px 12px #16324f12
+}
+
+.brand{
+    font-weight:700;
+    color:var(--blue)!important
+}
+
+.hero{
+    background:linear-gradient(120deg,#eaf5fc,#fff);
+    border-radius:18px;padding:2rem
+}
+
+.card{
+    border:0;border-radius:14px;
+    box-shadow:0 4px 18px #1b385012
+}
+
+.card-stat{
+    border-left:4px solid var(--blue)
+}
+
+.btn-primary{
+    background:var(--blue);
+    border-color:var(--blue)
+}
+
+.btn-primary:hover{
+    background:#1d6299
+}
+
+.sidebar{
+    background:#fff;
+    min-height:calc(100vh - 56px);
+    padding:1rem;border-right:1px solid #e5edf3
+}
+
+.sidebar a{
+    display:block;
+    padding:.7rem .8rem;
+    border-radius:9px;color:#42566a;
+    text-decoration:none;
+    margin-bottom:.25rem
+}
+
+.sidebar a:hover,
+.sidebar a.active{
+    background:var(--pale);
+    color:var(--blue)
+}
+
+.content{
+    padding:1.5rem
+}
+
+.table thead th{
+    background:#edf5fb;
+    color:#42566a;
+    white-space:nowrap
+}
+
+.form-control,
+.form-select{
+    border-radius:9px;
+    padding:.65rem
+}
+
+.auth-wrap{
+    max-width:520px;
+    margin:4rem auto
+}
+
+.muted{
+    color:#738397
+}
+
+@media(max-width:767px){
+    .sidebar{min-height:auto;
+        border-right:0;
+        border-bottom:1px solid #e5edf3
+    }
+    .content{
+        padding:1rem}
+}
