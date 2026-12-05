@@ -119,4 +119,5 @@ endif;?>
 <?php
 
 require '../includes/footer.php';
+
 ?>
