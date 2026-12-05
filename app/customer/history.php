@@ -22,7 +22,8 @@ $q->execute([current_user_id()]);
 $rows=$q->fetchAll();
 
 $page_title='Booking History'; 
-$asset_prefix='../'; require '../includes/header.php'; 
+$asset_prefix='../'; 
+require '../includes/header.php'; 
 require 'nav.php';
 ?>
 
