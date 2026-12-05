@@ -74,5 +74,4 @@ $page_title='Book Laundry';
 $asset_prefix='../'; 
 require '../includes/header.php'; 
 require 'nav.php';
-
 ?>
