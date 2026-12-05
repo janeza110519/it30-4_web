@@ -57,6 +57,7 @@ require 'includes/header.php';
         <p class="muted">Book laundry services online.</p>
 
 <?php
+
 if($error): ?>
 
 <div class="alert alert-danger">
