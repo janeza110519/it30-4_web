@@ -26,7 +26,8 @@ body{
 }
 
 .card{
-    border:0;border-radius:14px;
+    border:0;
+    border-radius:14px;
     box-shadow:0 4px 18px #1b385012
 }
 
@@ -46,12 +47,12 @@ body{
 .sidebar{
     background:#fff;
     min-height:calc(100vh - 56px);
-    padding:1rem;border-right:1px solid #e5edf3
+    padding:1rem;
+    border-right:1px solid #e5edf3
 }
 
 .sidebar a{
-    display:block;
-    padding:.7rem .8rem;
+    display:block;padding:.7rem .8rem;
     border-radius:9px;color:#42566a;
     text-decoration:none;
     margin-bottom:.25rem
@@ -89,10 +90,12 @@ body{
 }
 
 @media(max-width:767px){
-    .sidebar{min-height:auto;
+    .sidebar{
+        min-height:auto;
         border-right:0;
         border-bottom:1px solid #e5edf3
     }
-    .content{
-        padding:1rem}
+        .content{
+            padding:1rem
+        }
 }
