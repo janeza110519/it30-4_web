@@ -1,5 +1,5 @@
 <?php
-require_once '../includes/functions.php'; 
+require_once '../../includes/functions.php'; 
 require_role('user');
 
 $q=$pdo->prepare(
@@ -23,7 +23,7 @@ $rows=$q->fetchAll();
 
 $page_title='Booking History'; 
 $asset_prefix='../'; 
-require '../includes/header.php'; 
+require '../../includes/header.php'; 
 require 'nav.php';
 ?>
 
@@ -113,4 +113,4 @@ require 'nav.php';
 </div>
 
 <?php
-require '../includes/footer.php'; ?>
+require '../../includes/footer.php'; ?>

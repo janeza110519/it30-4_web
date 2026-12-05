@@ -1,5 +1,5 @@
 <?php
-require_once '../includes/functions.php';
+require_once '../../includes/functions.php';
 require_role('user'); 
 
 $q=$pdo->prepare(
@@ -53,7 +53,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 
 $page_title='My Profile';
 $asset_prefix='../';
-require '../includes/header.php';
+require '../../includes/header.php';
 require 'nav.php';
 ?>
 
@@ -118,6 +118,6 @@ endif;?>
 
 <?php
 
-require '../includes/footer.php';
+require '../../includes/footer.php';
 
 ?>

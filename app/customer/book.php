@@ -1,5 +1,5 @@
 <?php
-require_once '../includes/functions.php'; 
+require_once '../../includes/functions.php'; 
 require_role('user'); 
 $error='';
 
@@ -72,7 +72,7 @@ if($_SERVER['REQUEST_METHOD']==='POST') {
 
 $page_title='Book Laundry'; 
 $asset_prefix='../'; 
-require '../includes/header.php'; 
+require '../../includes/header.php'; 
 require 'nav.php';
 ?>
 
@@ -147,5 +147,5 @@ require 'nav.php';
 </div>
 
 <?php
-require '../includes/footer.php';
+require '../../includes/footer.php';
 ?>
