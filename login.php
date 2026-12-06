@@ -74,7 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         log_activity($pdo, null, $username, 'login', 'failed');
     }
 }
-
 $page_title = 'Login'; 
 $asset_prefix = ''; 
 require 'includes/header.php';
