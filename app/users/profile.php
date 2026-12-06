@@ -1,5 +1,6 @@
 <?php
-require_once '../../includes/functions.php'; 
+require_once '../../includes/functions.php';
+ 
 require_role('user');
 
 $q=$pdo->prepare(
