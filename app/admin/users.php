@@ -1,5 +1,5 @@
 <?php
-require_once '../../functions/functions.php'; 
+require_once '../../includes/functions.php'; 
 require_role('admin');
 
 $rows=$pdo->query(
@@ -12,7 +12,9 @@ $rows=$pdo->query(
 
 $page_title='Manage Customers'; 
 $asset_prefix='../../'; 
-require '../../includes/header.php'; require 'nav.php';
+
+require '../../includes/header.php'; 
+require 'nav.php';
 ?>
 
 <h3>Manage customers</h3>

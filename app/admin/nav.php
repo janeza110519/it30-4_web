@@ -7,7 +7,6 @@
             <a href="managers.php">Managers</a>
             <a href="services.php">Services</a>
             <a href="reports.php">Reports</a>
-            <a href="activity_logs.php">Activity Logs</a>
             <a href="../../logout.php">Logout</a>
         </aside>
         
