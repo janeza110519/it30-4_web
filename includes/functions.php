@@ -74,6 +74,7 @@ function show_flash() {
 function money($amount) { 
     return '₱'.number_format((float)$amount, 2); 
 }
+
 function status_badge($status) {
     $class = [
         'Pending'=>'warning',
