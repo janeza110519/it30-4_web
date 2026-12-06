@@ -17,4 +17,5 @@ try {
     );
 } catch (PDOException $e) {
     exit('Database connection failed. Import database.sql and check config/config.php.');
+
 }
