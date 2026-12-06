@@ -79,5 +79,6 @@ $page_title = 'Login'; $asset_prefix = ''; require 'includes/header.php';
 </div>
 
 <?php 
+
 require 'includes/footer.php'; 
 ?>
