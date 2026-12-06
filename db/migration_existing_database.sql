@@ -1,50 +1,21 @@
+-- Run this ONCE in phpMyAdmin SQL tab for an existing booking_db database.
 USE online_booking;
 
--- Back up the database before running this migration.
--- Existing customer user_id values remain unchanged, so their bookings remain linked.
 ALTER TABLE users
-  MODIFY email VARCHAR(120) NULL,
-  MODIFY phone VARCHAR(30) NULL,
-  MODIFY address TEXT NULL,
-  ADD COLUMN role ENUM('user','manager','admin') NOT NULL DEFAULT 'user' AFTER password,
-  ADD INDEX idx_users_role (role);
+  ADD COLUMN user_username VARCHAR(60) NULL AFTER user_id,
+  ADD COLUMN user_phone VARCHAR(30) NULL,
+  ADD COLUMN user_address TEXT NULL;
 
--- Move staff accounts into the unified users table, preserving their password hashes.
-INSERT INTO users (full_name, username, email, phone, address, password, role, is_active)
-SELECT full_name, username, NULL, NULL, NULL, password, 'admin', is_active
-FROM admins;
+-- Create a unique starting username for every existing account.
+UPDATE users
+SET user_username = CONCAT(LEFT(SUBSTRING_INDEX(COALESCE(user_email, 'account'), '@', 1), 45), user_id)
+WHERE user_username IS NULL OR user_username = '';
 
-INSERT INTO users (full_name, username, email, phone, address, password, role, is_active)
-SELECT full_name, username, NULL, NULL, NULL, password, 'manager', is_active
-FROM managers;
+ALTER TABLE users
+  MODIFY user_username VARCHAR(60) NOT NULL,
+  ADD UNIQUE KEY uq_users_username (user_username),
+  MODIFY user_email VARCHAR(120) NULL;
 
-CREATE TABLE activity_logs (
-  activity_log_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  user_id INT NULL,
-  user_email VARCHAR(120) NULL,
-  activity_log_action VARCHAR(255) NOT NULL,
-  activity_log_status VARCHAR(30) NOT NULL DEFAULT 'success',
-  activity_log_ip_address VARCHAR(45) NULL,
-  activity_log_user_agent TEXT NULL,
-  activity_log_created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_activity_user (user_id),
-  INDEX idx_activity_created (activity_log_created_at),
-  CONSTRAINT fk_activity_user FOREIGN KEY (user_id)
-    REFERENCES users(user_id) ON DELETE SET NULL
-) ENGINE=InnoDB;
-
-CREATE TABLE user_sessions (
-  session_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  user_id INT NOT NULL,
-  session_start DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  session_end DATETIME NULL,
-  session_duration INT NULL,
-  INDEX idx_sessions_user (user_id),
-  INDEX idx_sessions_start (session_start),
-  CONSTRAINT fk_session_user FOREIGN KEY (user_id)
-    REFERENCES users(user_id) ON DELETE CASCADE
-) ENGINE=InnoDB;
-
--- Remove old staff tables only after confirming the copied accounts appear in users.
-DROP TABLE admins;
-DROP TABLE managers;
+-- Existing accounts can now sign in using their generated username.
+-- Example: an account with email admin@laundry.local and user_id 1 becomes admin1.
+-- You may change usernames directly in the users table after migration.
