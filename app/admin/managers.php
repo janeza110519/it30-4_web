@@ -45,7 +45,7 @@ require '../../includes/header.php';
 require 'nav.php';
 ?>
 
-<h3>Manage managers</h3>
+<h3>Manager</h3>
 
 <?php show_flash();?>
 
@@ -56,28 +56,6 @@ require 'nav.php';
     </div>
     
     <?php endif;?>
-    
-    <div class="card p-3 mb-3">
-        <h5>Add manager</h5>
-        
-        <form method="post" class="row g-2">
-            <div class="col-md-4">
-                <input class="form-control" name="user_name" placeholder="Full name" required>
-            </div>
-
-            <div class="col-md-4">
-                <input class="form-control" name="user_username" placeholder="Username" required>
-            </div>
-            
-            <div class="col-md-3">
-                <input class="form-control" type="password" name="user_password" placeholder="Temporary password" minlength="6" required>
-            </div>
-            
-            <div class="col-md-1">
-                <button class="btn btn-primary w-100">Add</button>
-            </div>
-        </form>
-    </div>
     
     <div class="card p-3 table-responsive">
         <table class="table">
@@ -103,9 +81,9 @@ require 'nav.php';
                         </td>
                     </tr>
 
-                    <?php endforeach;?>
-                </tbody>
-            </table>
-        </div>
+                <?php endforeach;?>
+            </tbody>
+        </table>
+    </div>
         
 <?php require 'end.php'; ?>
