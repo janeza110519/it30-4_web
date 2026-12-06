@@ -87,6 +87,7 @@ require '../../includes/header.php'; require 'nav.php';
         </div>
     </div>
 
+    
 <?php 
 require '../../includes/footer.php'; 
 ?>
