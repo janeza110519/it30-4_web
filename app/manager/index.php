@@ -103,8 +103,9 @@ require '../../includes/header.php';?>
                     <?php endif;?>
                     
                     <div class="row g-3 mb-4">
-                        
+
                         <?php foreach($counts as $label=>$n):?>
+                            
                             <div class="col-md-4">
                                 <div class="card card-stat p-3">
                                     <div class="muted">
