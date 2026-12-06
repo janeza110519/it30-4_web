@@ -1,5 +1,5 @@
 <?php
-require_once '../../functions/functions.php';
+require_once '../../includes/functions.php';
 require_role('manager');
 $error='';
 
@@ -42,9 +42,9 @@ $counts=[
 
     ")->fetchAll();
     
-    $page_title='Manager Dashboard';
-    $asset_prefix='../../';
-    require '../../includes/header.php';?>
+$page_title='Manager Dashboard';
+$asset_prefix='../../';
+require '../../includes/header.php';?>
     
     <div class="container-fluid">
         <div class="row">
