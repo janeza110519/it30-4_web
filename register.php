@@ -1,120 +1,90 @@
 <?php
+require_once 'auth.php';
+$error = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-require_once 'includes/functions.php';
-$error='';
+    $name = trim($_POST['user_name'] ?? '');
+    $username = trim($_POST['user_username'] ?? '');
+    $password = $_POST['user_password'] ?? '';
+    $phone = trim($_POST['user_phone'] ?? '');
+    $address = trim($_POST['user_address'] ?? '');
 
-if ($_SERVER['REQUEST_METHOD']==='POST') {
-  $name=trim($_POST['full_name']??''); 
-  $username=trim($_POST['username']??'');
-  $email=trim($_POST['email']??''); 
-  $phone=trim($_POST['phone']??'');
-  $address=trim($_POST['address']??''); 
-  $password=$_POST['password']??'';
-  
-  if (!$name||!$username||!filter_var($email,FILTER_VALIDATE_EMAIL)||!$phone||!$address||strlen($password)<6) {
-    
-    $error='Complete all fields. Use a valid email and a password of at least 6 characters.';
-  } else {
-    try {
-      $q=$pdo->prepare(
-        'INSERT INTO users(full_name,
-            username,
-            email,
-            phone,
-            address,
-            password) 
-        VALUES(?,?,?,?,?,?)');
+    if (!$name || !$username || strlen($password) < 6 || !$phone || !$address) {
         
-        $q->execute([$name,$username,$email,$phone,$address,password_hash($password,PASSWORD_DEFAULT)]);
-        flash('Account created. You can now log in.'); 
-        
-        redirect('login.php');
-    } catch(PDOException $ex) { 
-        $error='Username or email is already registered.'; 
+      $error = 'Please complete all fields. Password must be at least 6 characters.';
+
+    } else {
+        try {
+          $stmt = $pdo->prepare(
+            "INSERT INTO users (user_username,user_name,user_password,user_phone,user_address,user_role) 
+            VALUES (?,?,?,?,?,'user')
+          ");
+          
+          $stmt->execute([$username,$name,password_hash($password,PASSWORD_DEFAULT),$phone,$address]);
+          log_activity($pdo, (int)$pdo->lastInsertId(), $username, 'customer_registration', 'success');
+
+          flash('Account created. You can now log in.');
+          redirect('login.php');
+
+        } catch (PDOException $e) {
+          
+          $error = 'That username is already taken.';
+        }
     }
-  }
 }
 
-$page_title='Customer Registration';
-$asset_prefix='';
-
+$page_title='Customer Registration'; 
+$asset_prefix=''; 
 require 'includes/header.php';
 ?>
 
 <div class="container auth-wrap">
-  <div class="card p-4">
-    <h3 class="brand mb-1">Create customer account</h3>
-    <p class="muted">Book laundry services online.</p>
+    <div class="card p-4">
+      <h3 class="brand mb-1">Create customer account</h3>
+        <p class="muted">Book laundry services online.</p>
+        
+        <?php if($error): ?>
+          <div class="alert alert-danger"><?=e($error)?></div>
+          
+          <?php endif; ?>
+          
+          <?php show_flash(); ?>
+          
+          <form method="post" class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Full name</label>
+              <input class="form-control" name="user_name" required>
+            </div>
 
-    <?php
-    if($error): ?>
+            <div class="col-12">
+              <label class="form-label">Username</label>
+              <input class="form-control" name="user_username" autocomplete="username" required>
+            </div>
+            
+            <div class="col-12">
+              <label class="form-label">Password</label>
+              <input class="form-control" type="password" name="user_password" minlength="6" required>
+            </div>
+            
+            <div class="col-12">
+              <label class="form-label">Phone Number</label>
+              <input class="form-control" type="tel" name="user_phone" required>
+            </div>
 
-    <div class="alert alert-danger"><?=e($error)?>
+            <div class="col-12">
+              <label class="form-label">Address</label>
+              <textarea class="form-control" name="user_address" rows="2" required></textarea>
+            </div>
+
+            <div class="col-12">
+              <button class="btn btn-primary w-100">Register</button>
+            </div>
+        
+          </form>
+          <p class="mt-3 mb-0 text-center">Already registered? <a href="login.php">Log in</a></p>
+    </div>
   </div>
 
-  <?php
-  endif; ?>
-
-  <?php
-  show_flash(); ?>
-
-  <form method="post" class="row g-3">
-    <div class="col-12">
-      <label class="form-label">
-        Full name
-      </label>
-      <input class="form-control"
-      name="full_name" reuired>
-    </div>
-    <div class="col-md-6">
-      <label class="form-label">
-        Username
-      </label>
-      <input class="form-control"
-      name="username" required>
-    </div>
-    <div class="col-md-6">
-      <label class="form-label">
-        Email
-      </label>
-      <input class="form-control" 
-      type="email" 
-      name="email" required>
-    </div>
-    <div class="col-md-6">
-      <label class="form-label">
-        Phone
-      </label>
-      <input class="form-control" 
-      name="phone" required>
-    </div>
-    <div class="col-md-6">
-      <label class="form-label">
-        Password
-      </label>
-      <input class="form-control" 
-      type="password" 
-      name="password" 
-      minlength="6" required>
-    </div>
-    <div class="col-12">
-      <label class="form-label">
-        Address
-      </label>
-      <textarea class="form-control" name="address" required></textarea>
-    </div>
-    <div class="col-12">
-      <button class="btn btn-primary w-100">
-        Register
-      </button>
-    </div>
-  </form>
-  <p class="mt-3 mb-0 text-center">
-    Already registered?
-    <a href="login.php">Log in</a>
-  </p>
-  </div>
-</div>
-
-<?php
-require 'includes/footer.php'; ?>
+<?php 
+require 'includes/footer.php'; 
+?>
