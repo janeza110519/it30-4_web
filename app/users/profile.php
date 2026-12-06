@@ -1,6 +1,6 @@
 <?php
 require_once '../../includes/functions.php';
- 
+
 require_role('user');
 
 $q=$pdo->prepare(
@@ -49,6 +49,7 @@ $q=$pdo->prepare(
 
 $page_title='My Profile'; 
 $asset_prefix='../../'; 
+
 require '../../includes/header.php'; require 'nav.php';
 ?>
 
