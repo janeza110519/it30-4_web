@@ -55,7 +55,6 @@ require 'nav.php';
         <table class="table align-middle">
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Customer</th>
                     <th>Phone</th>
                     <th>Service</th>
@@ -71,8 +70,7 @@ require 'nav.php';
                 <?php foreach($rows as $b):?>
                     
                     <tr>
-                        <td>#<?=$b['booking_id']?>
-                    </td>
+                        
                     <td><?=e($b['user_name'])?>
                 </td>
                 <td><?=e($b['customer_phone'])?>
