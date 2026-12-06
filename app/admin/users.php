@@ -54,4 +54,4 @@ require '../../includes/header.php'; require 'nav.php';
     </table>
 </div>
 
-<?php require 'end.php'; ?>
+<?php require 'end.php';?>
