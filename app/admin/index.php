@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../../includes/functions.php';
 
 require_role('admin');
 
@@ -28,8 +28,8 @@ $counts = [
     )->fetchColumn()
 ];
 
-$rows = $pdo->query("
-    SELECT
+$rows = $pdo->query(
+    "SELECT
         b.*,
         u.full_name,
         u.phone,
@@ -46,7 +46,7 @@ $rows = $pdo->query("
 $page_title = 'Admin Dashboard';
 $asset_prefix = '../';
 
-require '../includes/header.php';
+require '../../includes/header.php';
 require 'nav.php';
 
 ?>
@@ -151,7 +151,7 @@ show_flash();
         endforeach;?>
 
         <?php
-        if(!rows):?>
+        if($rows):?>
         <tr>
             <td colspan="9">No bookings yet.</td>
         </tr>

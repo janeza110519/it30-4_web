@@ -74,6 +74,6 @@ INSERT INTO admins(
 INSERT INTO managers(
     full_name,
     username,
-    password
+    password  
 ) VALUES
 ('Laundry Manager','manager','$2y$12$6McPns.npOxlsIdB8pV3L.q.jjZzeq3/m4lcRyKr9nAP6163N8CIO');

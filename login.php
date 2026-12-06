@@ -3,40 +3,72 @@ require_once 'includes/functions.php';
 $error='';
 
 if ($_SERVER['REQUEST_METHOD']==='POST') {
+
     $username=trim($_POST['username']??''); 
     $password=$_POST['password']??'';
     $role=$_POST['role']??'user';
-    $tables=['user'=>['users','user_id'],'admin'=>['admins','admin_id'],'manager'=>['managers','manager_id']];
     
-    if(isset($tables[$role])) {
-        [$table,$idcol]=$tables[$role];
-        
-        $q=$pdo->prepare(
-            "SELECT * 
-            FROM $table 
-            WHERE username=? 
-            AND is_active=1
-        ");
-        
-        $q->execute([$username]); 
+    $allowed_roles = ['user', 'admin', 'manager'];
+
+    if (in_array($role, $allowed_roles, true)) {
+    
+    $q = $pdo->prepare(
+            "SELECT *
+            FROM users
+            WHERE username = ?
+            AND role = ?
+            AND is_active = 1
+            LIMIT 1
+    ");
+
+        $q->execute([$username, $role]); 
         $account=$q->fetch();
         
         if($account && password_verify($password,$account['password'])) {
             
             session_regenerate_id(true); 
-            $_SESSION['role']=$role; 
-            $_SESSION['account_id']=$account[$idcol];
+            $_SESSION['role']=$account ['role']; 
+            $_SESSION['account_id']=$account['user_id'];
             $_SESSION['name']=$account['full_name']; 
             
-            redirect($role==='admin'?'admin/index.php':($role==='manager'?'manager/index.php':'customer/index.php'));
+            // Record successful login
+            log_activity(
+                $account['user_id'],
+                'User logged in',
+                'success'
+            );
+
+            // Record user session
+            $stmt = $pdo->prepare("
+                INSERT INTO user_sessions (user_id)
+                VALUES (?)
+            ");
+
+            $stmt->execute([$account['user_id']]);
+
+            $_SESSION['session_log_id'] = $pdo->lastInsertId();
+
+            // Redirect according to role
+            if ($role === 'admin') {
+                redirect('admin/index.php');
+            } elseif ($role === 'manager') {
+                redirect('manager/index.php');
+            } else {
+                redirect('app/customer/index.php');
+            }
+
+        } else {
+            $error = 'Invalid username, password, or account type.';
         }
+
+    } else {
+        $error = 'Invalid account type.';
     }
-    
-    $error='Invalid username, password, or account type.';
 }
 
-$page_title='Login'; 
-$asset_prefix=''; 
+$page_title = 'Login';
+$asset_prefix = '';
+
 require 'includes/header.php';
 ?>
 

@@ -1,6 +1,6 @@
 <?php
 
-require_once '../includes/functions.php';
+require_once '../../includes/functions.php';
 require_role('admin');
 
 $total=$pdo->query(
@@ -24,7 +24,8 @@ $revenue=$pdo->query(
 ")->fetchColumn();
 
 $page_title='Reports';
-$asset_prefix='../';require '../includes/header.php';
+$asset_prefix='../';
+require '../../includes/header.php';
 require 'nav.php';
 
 ?>

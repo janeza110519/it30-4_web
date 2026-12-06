@@ -1,6 +1,6 @@
 <?php
 
-require_once '../includes/functions.php';
+require_once '../../includes/functions.php';
 require_role('admin');
 $error='';
 
@@ -74,7 +74,7 @@ $rows=$pdo->query(
 
 $page_title='Manage Services';
 $asset_prefix='../';
-require '../includes/header.php';
+require '../../includes/header.php';
 require 'nav.php';
 
 ?>

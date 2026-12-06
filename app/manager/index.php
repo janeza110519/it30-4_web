@@ -239,7 +239,7 @@ $asset_prefix='../';require '../includes/header.php';
                             ?>
 
                             <?php
-                            if(empty(!rows)):?>
+                            if(empty($rows)):?>
                             <tr>
                                 <td colspan="6">No booking request yet.
                                 </td>

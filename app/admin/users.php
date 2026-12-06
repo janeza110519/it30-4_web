@@ -1,92 +1,57 @@
 <?php
-require_once '../includes/functions.php';
+require_once '../../functions/functions.php'; 
 require_role('admin');
 
-if(isset($_GET['toggle'])){
-    
-    $pdo->prepare(
-        'UPDATE users 
-        SET is_active=1-is_active 
-        WHERE user_id=?
-        
-    ')->execute([(int)$_GET['toggle']]);
-    flash('Customer account updated.');
-    redirect('users.php');
-}
-
 $rows=$pdo->query(
-    'SELECT * 
+    "SELECT * 
     FROM users 
-    ORDER BY created_at 
+    WHERE user_role='user' 
+    ORDER BY user_created_at 
     DESC
-')->fetchAll();
+")->fetchAll();
 
-$page_title='Manage Customers';
-$asset_prefix='../';
-require '../includes/header.php';
-require 'nav.php';
+$page_title='Manage Customers'; 
+$asset_prefix='../../'; 
+require '../../includes/header.php'; require 'nav.php';
 ?>
 
 <h3>Manage customers</h3>
 
-<?php
-show_flash();?>
+<?php show_flash();?>
 
 <div class="card p-3 table-responsive">
     <table class="table">
         <thead>
             <tr>
-                <th>
-                    Name
-                </th>
-                <th>
-                    Username
-                </th>
-                <th>
-                    Email
-                </th>
-                <th>
-                    Phone
-                </th>
-                <th>
-                    Status
-                </th>
-                <th>
-                    Action
-                </th>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Phone</th>
+                <th>Address</th>
+                <th>Created at</th>
             </tr>
         </thead>
         <tbody>
 
-        <?php
-        foreach($rows as $u):?>
-
+    <?php foreach($rows as $u):?>
         <tr>
-            <td>
-                <?=e($u['full_name'])?>
-            </td>
-            <td>
-                <?=e($u['username'])?>
-            </td>
-            <td>
-                <?=e($u['email'])?>
-            </td>
-            <td>
-                <?=e($u['phone'])?>
-            </td>
-            <td>
-                <?=$u['is_active']?'Active':'Inactive'?>
-            </td>
-            <td>
-                <a class="btn btn-sm btn-outline-primary" href="?toggle=<?=$u['user_id']?>"><?= $u['is_active']?'Deactivate':'Activate' ?></a>
-            </td>
+            <td><?=e($u['user_name'])?></td>
+            <td><?=e($u['user_username'])?></td>
+            <td><?=e($u['user_phone'])?></td>
+            <td><?=e($u['user_address'])?></td>
+            <td><?=e($u['user_created_at'])?></td>
         </tr>
+    
+    <?php endforeach;?>
 
-        <?php
-        endforeach;?>
+    <?php if(!$rows):?>
+        <tr>
+            <td colspan="5">No customer accounts yet.</td>
+        </tr>
+        
+        <?php endif;?>
+
         </tbody>
     </table>
 </div>
 
-<?php
-require 'end.php';?>
+<?php require 'end.php'; ?>

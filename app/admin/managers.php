@@ -1,6 +1,6 @@
 <?php
 
-require_once '../includes/functions.php';
+require_once '../../includes/functions.php';
 
 require_role('admin');
 $error='';
@@ -12,6 +12,7 @@ if(isset($_GET['toggle'])) {
         WHERE manager_id=?'
     )->execute
     ([(int)$_GET['toggle']]);
+    
     flash('Manager account updated.');
     redirect('managers.php');
 }
@@ -55,7 +56,7 @@ $rows=$pdo->query(
 $page_title='Manage Managers';
 $asset_prefix='../'; 
 
-require'../includes/header.php'; 'nav.php';
+require'../../includes/header.php'; 'nav.php';
 
 ?>
 
