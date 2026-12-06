@@ -3,24 +3,60 @@ require_once '../../includes/functions.php';
 require_role('manager');
 $error='';
 
-$allowed=['Confirmed','Processing','Ready for Pickup','Completed','Cancelled'];
+$allowed=['Confirmed','Cancelled'];
 
-if($_SERVER['REQUEST_METHOD']==='POST'){
-    $bid=(int)$_POST['booking_id'];
-    $status=$_POST['status']??'';
-    $payment=$_POST['payment_status']??'Unpaid';
-    
-    if(in_array($status,$allowed)&&in_array($payment,['Paid','Unpaid'])){
-        $pdo->beginTransaction();
-        $pdo->prepare('UPDATE bookings SET status=? WHERE booking_id=?')->execute([$status,$bid]);
-        $pdo->prepare('UPDATE payments SET payment_status=? WHERE booking_id=?')->execute([$payment,$bid]);
-        $pdo->commit();log_activity($pdo,current_user_id(),$_SESSION['user_email'],'updated_booking_status_or_payment','success');
-        
-        flash('Booking and payment updated.');redirect('index.php');
-        
-        } else
-        
-        $error='Invalid update.';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $bid = (int)($_POST['booking_id'] ?? 0);
+    $status = $_POST['status'] ?? '';
+    $payment = $_POST['payment_status'] ?? 'Unpaid';
+
+    if (
+        $bid > 0 &&
+        in_array($status, $allowed, true) &&
+        in_array($payment, ['Paid', 'Unpaid'], true)
+    ) {
+
+        try {
+            $pdo->beginTransaction();
+
+            // Update booking status
+            $stmt = $pdo->prepare(
+                'UPDATE bookings SET status = ? WHERE booking_id = ?'
+            );
+            $stmt->execute([$status, $bid]);
+
+            // Update payment status
+            $stmt = $pdo->prepare(
+                'UPDATE payments SET payment_status = ? WHERE booking_id = ?'
+            );
+            $stmt->execute([$payment, $bid]);
+
+            $pdo->commit();
+
+            log_activity(
+                $pdo,
+                current_user_id(),
+                $_SESSION['user_email'],
+                'updated_booking_status_or_payment',
+                'success'
+            );
+
+            flash('Booking and payment updated.');
+            redirect('index.php');
+
+        } catch (PDOException $e) {
+
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            $error = 'Unable to update booking and payment.';
+        }
+
+    } else {
+        $error = 'Invalid update.';
+    }
 }
 
 $counts=[
@@ -84,12 +120,12 @@ require '../../includes/header.php';?>
                             <table class="table align-middle">
                                 <thead>
                                     <tr>
-                                        <th>Booking</th>
                                         <th>Customer details</th>
                                         <th>Service</th>
                                         <th>Order</th>
                                         <th>Amount</th>
-                                        <th>Update status/payment</th>
+                                        <th>Payment</th>
+                                        <th>Status</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -97,59 +133,83 @@ require '../../includes/header.php';?>
                                     <?php foreach($rows as $b):?>
                                         
                                         <tr>
-                                            <td>#<?=$b['booking_id']?><br>
-                                            <small><?=$b['preferred_date']?></small>
-                                        </td>
-                                        <td>
-                                            <b><?=e($b['user_name'])?></b>
-                                            <br><?=e($b['customer_phone'])?><br>
-                                            <small><?=e($b['customer_address'])?></small>
-                                        </td>
-                                        <td><?=e($b['service_name'])?>
-                                        <br><?=$b['weight_kg']?> kg
-                                    </td>
-                                    <td><?=e($b['fulfillment'])?>
-                                    <br><?=e($b['special_instructions'])?>
-                                    <br><?=status_badge($b['status'])?>
-                                </td>
-                                <td><?=money($b['amount'])?>
-                                <br><?=e($b['payment_status'])?>
-                            </td>
-                            <td>
-                                <form method="post" class="vstack gap-2">
-                                    <input type="hidden" name="booking_id" value="<?=$b['booking_id']?>">
-                                    <select class="form-select form-select-sm" name="status">
-                                        <?php foreach(array_merge(['Pending'],$allowed) as $s):?>
-                                            <option <?=$b['status']===$s?'selected':''?>>
-                                                <?=e($s)?>
-                                            </option>
+                                            <!-- Customer Details -->
+                                             <td>
+                                                <b><?=e($b['user_name'])?></b>
+                                                <br><?=e($b['customer_phone'])?>
+                                                <br>
+                                                <small><?=e($b['customer_address'])?></small>
+                                            </td>
+                                            <!-- Service -->
+                                             <td>
+                                                <?=e($b['service_name'])?>
+                                                <br>
+                                                <?=e($b['weight_kg'])?> kg
+                                            </td>
+
+                                            <!-- Order -->
+                                            <td>
+                                                <?=e($b['fulfillment'])?>
+                                                <br>
+                                                <?=e($b['special_instructions'])?>
+                                                <br>
+                                                <?=status_badge($b['status'])?>
+                                            </td>
+
+                                            <!-- Amount -->
+                                            <td>
+                                                <?=money($b['amount'])?>
+                                            </td>
+
+                                            <!-- Payment -->
+                                            <td>
+                                                <form method="post" class="vstack gap-2">
+                                                    <input type="hidden" name="booking_id" value="<?=$b['booking_id']?>">
+                                                    <select class="form-select form-select-sm" name="payment_status">
+
+                                                        <option value="Unpaid"<?=$b['payment_status']==='Unpaid'?'selected':''?>>Unpaid</option>
+                                                        <option value="Paid"<?=$b['payment_status']==='Paid'?'selected':''?>>Paid</option>
+
+                                                    </select>
+                                            </td>
+
+                                            <!-- Booking Status -->
+                                            <td>
+                                                    <select class="form-select form-select-sm"
+                                                            name="status">
+
+                                                        <?php foreach($allowed as $s):?>
+                                                            <option value="<?=e($s)?>"
+                                                                <?=$b['status']===$s?'selected':''?>>
+                                                                <?=e($s)?>
+                                                            </option>
+                                                        <?php endforeach;?>
+                                                    </select>
+
+                                                    <button type="submit" class="btn btn-sm btn-primary mt-2">
+                                                        Update
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                            
+                                    <?php endforeach;?>
                                             
-                                            <?php endforeach;?>
-                                        </select>
-                                        <select class="form-select form-select-sm" name="payment_status">
-                                            <option <?=$b['payment_status']==='Unpaid'?'selected':''?>>Unpaid</option>
-                                            <option <?=$b['payment_status']==='Paid'?'selected':''?>>Paid</option>
-                                        </select>
-                                        <button class="btn btn-sm btn-primary">Update</button>
-                                    </form>
-                                </td>
-                            </tr>
-                            
-                            <?php endforeach;?>
-                            
-                            <?php if(!$rows):?>
-                                <tr>
-                                    <td colspan="6">
+                                    <?php if(!$rows):?>
+                                            
+                                    <tr>
+                                        <td colspan="6">
                                         No booking requests yet.
-                                    </td>
-                                </tr>
-                                <?php endif;?>
-                            </tbody>
-                        </table>
-                    </div>
-                </main>
-            </div>
+                                        </td>
+                                    </tr>
+                                    
+                                    <?php endif;?>
+                                </tbody>
+                            </table>
+                        </div>
+            </main>
         </div>
+    </div>
 
 <?php 
 require '../../includes/footer.php'; 
