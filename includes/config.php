@@ -1,6 +1,6 @@
 <?php
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'booking_db');
+define('DB_NAME', 'online_booking');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 
@@ -18,6 +18,6 @@ try {
     );
 
 } catch (PDOException $e) {
-    exit('Database connection failed. Import database.sql and check config/config.php.');
+    exit('Database connection failed. Import database.sql and check includes/config.php.');
 
 }
