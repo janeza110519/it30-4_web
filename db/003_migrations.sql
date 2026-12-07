@@ -78,6 +78,7 @@ INSERT INTO services(service_name,description,price_per_kg) VALUES
 
 -- Initial staff accounts. Change both passwords after signing in.
 -- Both demo passwords are: password
+
 INSERT INTO users (user_username,user_name,user_password,user_role) VALUES
 ('admin','System Administrator','$2y$12$6McPns.npOxlsIdB8pV3L.q.jjZzeq3/m4lcRyKr9nAP6163N8CIO','admin'),
 ('manager','Laundry Manager','$2y$12$6McPns.npOxlsIdB8pV3L.q.jjZzeq3/m4lcRyKr9nAP6163N8CIO','manager');
