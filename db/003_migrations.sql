@@ -66,7 +66,6 @@ CREATE TABLE payments (
   CONSTRAINT fk_payment_booking FOREIGN KEY (booking_id) REFERENCES bookings(booking_id) ON DELETE CASCADE
 );
 
-
 INSERT INTO services(service_name,description,price_per_kg) VALUES
 ('Wash and Dry','Washing and drying of everyday laundry.',45.00),
 ('Wash, Dry, and Fold','Complete laundry care, neatly folded.',60.00),
