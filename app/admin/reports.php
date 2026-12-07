@@ -52,5 +52,3 @@ require 'nav.php';
     </div>
 </div>
 <p class="muted mt-3">Revenue includes bookings marked as Paid by a manager.</p>
-
-<?php require 'end.php'; ?>

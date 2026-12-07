@@ -143,5 +143,3 @@ if($error):?>
         </tbody>
     </table>
 </div>
-
-<?php require 'end.php'; ?>

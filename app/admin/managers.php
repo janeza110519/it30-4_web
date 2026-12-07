@@ -85,5 +85,3 @@ require 'nav.php';
             </tbody>
         </table>
     </div>
-        
-<?php require 'end.php'; ?>
