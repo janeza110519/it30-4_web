@@ -3,7 +3,7 @@ require_once '../../includes/functions.php';
 require_role('manager');
 $error='';
 
-$allowed=['Confirmed','Cancelled'];
+$allowed=['Confirmed','Cancelled','Completed'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
